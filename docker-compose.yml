@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  apache:
+    build: ./apache
+    container_name: apache_server
+    ports:
+      - "8080:80"
+    volumes:
+      - ./src:/var/www/html
+      - ./apache/vhost.conf:/usr/local/apache2/conf/extra/vhost.conf
+    depends_on:
+      - php
+    command: >
+      sh -c "echo 'Include conf/extra/vhost.conf' >> /usr/local/apache2/conf/httpd.conf && httpd-foreground"
+
+  php:
+    build: ./php
+    container_name: php_fpm
+    volumes:
+      - ./src:/var/www/html
+
+  mysql:
+    image: mysql:8
+    container_name: mysql_db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: timetable
+    ports:
+      - "3306:3306"
